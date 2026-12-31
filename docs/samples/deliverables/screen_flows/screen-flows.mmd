@@ -1,0 +1,17 @@
+flowchart TD
+  subgraph S_1_g["S-1: Autosave answers"]
+    S_1_0["Learner selects an answer"]
+    S_1_1["Save indicator shows 'Saving…' then 'Saved'"]
+    S_1_0 --> S_1_1
+    S_1_offline>"offline: Banner says answers will sync when back online"]
+    S_1_1 -.-> S_1_offline
+  end
+  subgraph S_2_g["S-2: Resume from last question"]
+    S_2_0["Learner opens the exam"]
+    S_2_1["Resume dialog shows progress"]
+    S_2_2["Learner continues"]
+    S_2_0 --> S_2_1
+    S_2_1 --> S_2_2
+    S_2_error>"error: Message explains the attempt can no longer be resumed"]
+    S_2_2 -.-> S_2_error
+  end

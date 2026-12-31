@@ -1,0 +1,45 @@
+# Opt-in: run agents' code in isolated Docker containers (EXECUTION_BACKEND=docker).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.executor.yml up -d
+#
+# Needs in .env: EXECUTOR_TOKEN (random, 24+ characters) and DOCKER_GID (the host's docker group id:
+# `getent group docker`). The executor is the only service with the Docker socket; it never publishes a
+# port, accepts only authenticated requests from the API, and starts only sandbox containers: the task's
+# worktree at /workspace, no network, no capabilities, read-only root filesystem, CPU/memory/process/time limits.
+# Access to the Docker socket is equivalent to root on the host: enable this on a machine you control.
+services:
+  api:
+    environment:
+      EXECUTION_BACKEND: docker
+      EXECUTOR_URL: http://executor:8090
+    depends_on:
+      executor:
+        condition: service_started
+
+  executor:
+    build: .
+    container_name: ai-team-executor
+    restart: unless-stopped
+    command: ["python", "-m", "app.execution.executor"]
+    group_add: ["${DOCKER_GID:?Set DOCKER_GID in .env (getent group docker)}"]
+    environment:
+      EXECUTOR_TOKEN: ${EXECUTOR_TOKEN:?Set EXECUTOR_TOKEN in .env}
+      SANDBOX_IMAGE: ${SANDBOX_IMAGE:-python:3.12-slim}
+      # JavaScript tests (node, npm, npx, pnpm, yarn) run in a Node.js image; no network, so built-in node:test
+      # or dependencies already in node_modules
+      SANDBOX_NODE_IMAGE: ${SANDBOX_NODE_IMAGE:-node:26-slim}
+      # Flutter and Dart (mobile apps): docker build -t ai-team-flutter-sandbox:2 docker/flutter-sandbox
+      SANDBOX_FLUTTER_IMAGE: ${SANDBOX_FLUTTER_IMAGE:-ai-team-flutter-sandbox:2}
+      SANDBOX_BUILD_MEMORY_MB: ${SANDBOX_BUILD_MEMORY_MB:-4096}
+      SANDBOX_EXTRA_IMAGES: ${SANDBOX_EXTRA_IMAGES:-}
+      SANDBOX_WORKSPACE_VOLUME: ${COMPOSE_PROJECT_NAME:-ai-software-team}_project_workspaces
+      # the direct work mode: task worktrees in the project files folder (only those can be mounted)
+      SANDBOX_PROJECT_FILES_HOST_PATH: ${PROJECT_FILES_HOST_PATH:-${PWD}/project-files}
+      SANDBOX_CPUS: ${SANDBOX_CPUS:-1}
+      SANDBOX_MEMORY_MB: ${SANDBOX_MEMORY_MB:-1024}
+      SANDBOX_TIMEOUT_SECONDS: ${SANDBOX_TIMEOUT_SECONDS:-300}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Software Team</title>
+  <link rel="stylesheet" href="/ui/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span data-i18n="AI Software Team">AI Software Team</span> <span class="muted" data-i18n="base project">base project</span></div>
+    <div id="mode-badge" class="mode" hidden></div>
+    <div class="spacer"></div>
+    <button id="lang-toggle" class="ghost light" lang="ar">العربية</button>
+    <button id="guide-link" class="ghost light" hidden data-i18n="How it works">How it works</button>
+    <button id="account-link" class="ghost light" hidden></button>
+    <button id="logout" class="ghost light" hidden data-i18n="Sign out">Sign out</button>
+  </header>
+
+  <main id="login-view" class="login" hidden>
+    <form id="login-form" class="card narrow">
+      <h1 data-i18n="Sign in">Sign in</h1>
+      <label><span data-i18n="Username">Username</span> <input name="username" autocomplete="username" required value="admin"></label>
+      <label><span data-i18n="Password">Password</span> <input name="password" type="password" autocomplete="current-password" required></label>
+      <p id="login-error" class="error" role="alert"></p>
+      <button type="submit" data-i18n="Sign in">Sign in</button>
+    </form>
+  </main>
+
+  <div id="app-view" class="layout" hidden>
+    <nav class="sidebar" aria-label="Projects">
+      <ul class="list views" aria-label="Views">
+        <li><button data-view="dashboard" data-i18n="Dashboard">Dashboard</button></li>
+        <li><button data-view="approvals"><span data-i18n="Approvals">Approvals</span> <span id="approval-count" class="count-badge" hidden></span></button></li>
+        <li><button data-view="activity" data-i18n="Activity">Activity</button></li>
+        <li><button data-view="usage" data-i18n="Usage and cost">Usage and cost</button></li>
+        <li class="creator-only"><button data-view="import" data-i18n="Import a project">Import a project</button></li>
+        <li class="admin-only"><button data-view="users" data-i18n="Users">Users</button></li>
+        <li class="admin-only"><button data-view="roles" data-i18n="Roles and permissions">Roles and permissions</button></li>
+        <li class="admin-only"><button data-view="resources" data-i18n="Resources">Resources</button></li>
+        <li class="admin-only"><button data-view="backups" data-i18n="Backups">Backups</button></li>
+        <li class="admin-only"><button data-view="settings" data-i18n="Settings">Settings</button></li>
+      </ul>
+      <h2 data-i18n="Projects">Projects</h2>
+      <ul id="project-list" class="list"></ul>
+      <button id="new-project" class="secondary" data-i18n="+ New project">+ New project</button>
+      <button id="add-example" class="ghost" data-i18n="Add the Arabic example project">Add the Arabic example project</button>
+      <p id="example-msg" class="muted small" role="status"></p>
+    </nav>
+    <section id="project-view" class="content" aria-live="polite">
+      <p class="muted" data-i18n="Choose or create a project.">Choose or create a project.</p>
+    </section>
+  </div>
+
+  <template id="tpl-project">
+    <div class="project-head">
+      <h1 class="project-name"></h1>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="idea" aria-selected="false" data-i18n="Idea">Idea</button>
+        <button role="tab" data-tab="requirements" aria-selected="true" data-i18n="Requirements">Requirements</button>
+        <button role="tab" data-tab="backlog" aria-selected="false" data-i18n="Backlog">Backlog</button>
+        <button role="tab" data-tab="plans" aria-selected="false" data-i18n="Plans">Plans</button>
+        <button role="tab" data-tab="sprints" aria-selected="false" data-i18n="Sprints">Sprints</button>
+        <button role="tab" data-tab="releases" aria-selected="false" data-i18n="Releases">Releases</button>
+        <button role="tab" data-tab="code" aria-selected="false" data-i18n="Code & run">Code &amp; run</button>
+        <button role="tab" data-tab="members" aria-selected="false" data-i18n="Members">Members</button>
+        <button role="tab" data-tab="skills" aria-selected="false" data-i18n="Skills">Skills</button>
+        <button role="tab" data-tab="files" aria-selected="false" data-i18n="Files">Files</button>
+        <button role="tab" data-tab="rules" aria-selected="false" data-i18n="Testing rules">Testing rules</button>
+        <button role="tab" data-tab="resources" aria-selected="false" data-i18n="Resources">Resources</button>
+      </div>
+    </div>
+    <div class="tab-body"></div>
+  </template>
+
+  <script src="/ui/i18n.js"></script>
+  <script src="/ui/app.js"></script>
+  <script src="/ui/resources.js"></script>
+  <script src="/ui/testing_rules.js"></script>
+</body>
+</html>

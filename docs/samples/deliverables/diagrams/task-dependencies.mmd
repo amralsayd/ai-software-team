@@ -1,0 +1,17 @@
+flowchart LR
+  T_1["T-1 Answer autosave API (3 pts)"]:::backend
+  T_2["T-2 Save status indicator (3 pts)"]:::frontend
+  T_3["T-3 Autosave tests (2 pts)"]:::testing
+  T_4["T-4 Progress API (3 pts)"]:::backend
+  T_5["T-5 Resume dialog (5 pts)"]:::frontend
+  T_6["T-6 Resume tests (2 pts)"]:::testing
+  T_1 --> T_2
+  T_1 --> T_3
+  T_2 --> T_3
+  T_4 --> T_5
+  T_5 --> T_6
+  classDef backend fill:#dbeafe,stroke:#1d4ed8
+  classDef frontend fill:#dcfce7,stroke:#15803d
+  classDef ux fill:#fae8ff,stroke:#a21caf
+  classDef testing fill:#fef3c7,stroke:#b45309
+  classDef devops fill:#e5e7eb,stroke:#374151

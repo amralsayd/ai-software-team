@@ -1,0 +1,55 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.idea/
+.vscode/
+.DS_Store
+tests/e2e/artifacts/
+project-files/
+
+# --- never uploaded: project data, workspaces, backups, builds and local tools ---
+# the projects' folders (code, analysis, releases), mounted into the platform
+project-files/
+workspaces/
+workspace/
+skills-source/
+.backups/
+.uploads/
+.task-branches/
+releases/
+dist/
+build/
+# built apps, archives and databases
+*.apk
+*.aab
+*.ipa
+*.zip
+*.tar
+*.tar.gz
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sql.gz
+# secrets and keys
+*.pem
+*.key
+*.jks
+*.keystore
+key.properties
+id_rsa*
+*.token
+tok*.txt
+# logs, caches, local tools
+*.log
+node_modules/
+.dart_tool/
+.claude/
+.cursor/

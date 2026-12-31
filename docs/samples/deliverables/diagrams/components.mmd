@@ -1,0 +1,10 @@
+flowchart TB
+  subgraph backend["Backend"]
+    C_Attempt_service["Attempt service: Stores answers and attempt state"]
+  end
+  subgraph frontend["Frontend"]
+    C_Exam_player["Exam player: Renders questions and save status"]
+  end
+  API{{"API: 2 endpoints"}}
+  API --> C_Attempt_service
+  C_Exam_player --> API

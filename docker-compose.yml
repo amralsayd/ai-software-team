@@ -1,0 +1,61 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: ai-team-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ai_software_team}
+      POSTGRES_USER: ${POSTGRES_USER:-ai_team}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ai_team} -d ${POSTGRES_DB:-ai_software_team}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    container_name: ai-team-api
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ai_team}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-ai_software_team}
+      WORKSPACE_ROOT: /workspace
+      # Claude credentials from your shell, if set (alternatively LLM_CLOUD_API_KEY in .env)
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      SKILLS_SOURCE_DIR: /skills-source
+      # Project files: a readable copy of every analysis, in a folder on your machine
+      PROJECT_FILES_DIR: /project-files
+      PROJECT_FILES_HOST_PATH: ${PROJECT_FILES_HOST_PATH:-${PWD}/project-files}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - project_workspaces:/workspace
+      # Skills catalog to import (read-only), e.g. Hassan's .claude/skills
+      - ${SKILLS_SOURCE_DIR:-./skills-source}:/skills-source:ro
+      # Project files (writable by the API; created by tools/project-files.sh with open permissions)
+      - ${PROJECT_FILES_HOST_PATH:-./project-files}:/project-files
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ai-team-ollama
+    profiles: ["local-llm"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+volumes:
+  postgres_data:
+  ollama_data:
+  project_workspaces:
